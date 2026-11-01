@@ -630,7 +630,7 @@ const TABS = {
 //  Fetch a tab as an array of row objects
 // ─────────────────────────────────────────────
 async function fetchTab(tabName) {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load tab "${tabName}" (HTTP ${res.status})`);
   const text = await res.text();
