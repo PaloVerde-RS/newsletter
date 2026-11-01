@@ -303,8 +303,8 @@
   /* ── Announcements ── */
   .announcement-item {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 12px 14px;
+    grid-template-columns: 1fr;
+    gap: 8px;
     padding-bottom: 16px; margin-bottom: 16px;
     border-bottom: 1px dashed var(--border);
     align-items: start;
@@ -315,7 +315,7 @@
     color: var(--sage); font-size: 0.68rem; font-weight: 600;
     letter-spacing: 0.08em; text-transform: uppercase;
     padding: 4px 9px; border-radius: 6px;
-    white-space: nowrap; margin-top: 2px;
+    white-space: nowrap; justify-self: start;
   }
   .ann-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
   .ann-desc { font-size: 0.82rem; color: var(--warm-gray); line-height: 1.6; }
@@ -813,7 +813,7 @@ function populateAnnouncements(rows) {
     const el = document.createElement('div');
     el.className = 'announcement-item';
     el.innerHTML = `
-      ${r.Date ? `<div class="ann-date">${r.Date}</div>` : '<div></div>'}
+      ${r.Date ? `<div class="ann-date">${r.Date}</div>` : ''}
       <div>
         <div class="ann-title">${r.Title}</div>
         ${r.Description ? `<div class="ann-desc">${r.Description}</div>` : ''}
