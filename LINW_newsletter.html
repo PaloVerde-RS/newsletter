@@ -373,6 +373,22 @@
     color: var(--rose); font-weight: 600;
   }
 
+  /* Optional image in place of (or alongside) the ministering text */
+  .ministering-figure {
+    margin: 0 auto; max-width: 460px;
+    border: 1px solid var(--rose-mid); border-radius: 12px;
+    overflow: hidden; background: var(--cream-mid);
+  }
+  .ministering-figure + .ministering-card,
+  .ministering-card + .ministering-figure { margin-top: 16px; }
+  .ministering-figure a { display: block; line-height: 0; }
+  .ministering-figure img { display: block; width: 100%; height: auto; }
+  .ministering-figure-note {
+    padding: 8px 12px; text-align: center; line-height: 1.4;
+    font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--warm-gray);
+  }
+
   /* ── Lessons ── */
   .lesson-item {
     display: flex; gap: 14px; align-items: flex-start;
@@ -853,8 +869,9 @@ function populateMinistering(rows) {
   const currentMonthName = MONTHS[month].toLowerCase();
 
   // Gather all rows matching the current month
+  // (a row counts if it has a Message and/or an Image)
   let matched = rows.filter(r => {
-    if (!r.Message) return false;
+    if (!r.Message && !r.Image) return false;
     if (!r.Month) return false;
     return r.Month.toString().toLowerCase().trim().startsWith(currentMonthName.slice(0, 3));
   });
@@ -870,15 +887,41 @@ function populateMinistering(rows) {
     return;
   }
 
-  // Build paragraphs — each row is its own paragraph,
-  // attribution renders directly under whichever row has it
-  const paragraphsHtml = matched.map(r => `
+  // Build the output in row order. Consecutive text rows share one card
+  // (each row is its own paragraph, attribution under whichever row has it).
+  // A row with an Image becomes a standalone picture; tapping it opens full size.
+  const attrSafe = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  let out = '';
+  let paras = '';
+  const flushParas = () => {
+    if (paras) out += `<div class="ministering-card">${paras}</div>`;
+    paras = '';
+  };
+
+  matched.forEach(r => {
+    if (r.Message) {
+      paras += `
     <div class="ministering-para">
       <div class="ministering-text">${r.Message}</div>
       ${r.Attribution ? `<div class="ministering-attr">— ${r.Attribution}</div>` : ''}
-    </div>`).join('');
+    </div>`;
+    }
+    if (r.Image) {
+      flushParas();
+      const src = attrSafe(String(r.Image).trim());
+      const alt = attrSafe(r['Image Alt'] || 'Ministering message');
+      out += `
+    <figure class="ministering-figure">
+      <a href="${src}" target="_blank" rel="noopener">
+        <img src="${src}" alt="${alt}" loading="lazy">
+      </a>
+      ${!r.Message && r.Attribution ? `<div class="ministering-figure-note">${r.Attribution}</div>` : ''}
+    </figure>`;
+    }
+  });
+  flushParas();
 
-  block.innerHTML = `<div class="ministering-card">${paragraphsHtml}</div>`;
+  block.innerHTML = out;
 }
 
 // ─────────────────────────────────────────────
